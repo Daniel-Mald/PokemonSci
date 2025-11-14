@@ -1,0 +1,153 @@
+@model PokemonScisaDaniel.Models.IndexViewModel;
+
+@{
+    Layout = "Layout";
+}
+
+<div>
+    <div>
+        <button id="email" type="button">Enviar por correo</button>
+        <button id="excel" type="button">Descargar excel</button>
+        <input type="text" id="inputEmail" placeholder="hola@@email.com" />
+    </div>
+
+
+    <!-- Tabla -->
+    <table border="1">
+        <thead>
+            <tr>
+
+                <th>Nombre</th>
+                <th>Imagen</th>
+
+            </tr>
+        </thead>
+        <tbody id="tabla">
+            @foreach (var item in Model.Pokemons)
+            {
+                <tr style="display:none">
+
+                    <td>@item.name</td>
+                    <td>
+                        <img src="@item.url" />
+                    </td>
+
+                </tr>
+            }
+
+
+        </tbody>
+    </table>
+<div id="botonesPaginacion">
+        
+    </div>
+</div>
+<script>
+    const excelButton = document.getElementById("excel");
+    const emailButton = document.getElementById("email");
+    excelButton.addEventListener("click", async function () {
+        //llamar a la api
+
+        try {
+            const response = await fetch('/DownloadExcel');
+            if (!response.ok) throw new Error('Error al descargar');
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Pokemon.xlsx';
+            a.click();
+
+            window.URL.revokeObjectURL(url);
+        } catch (err) {
+            console.error(err);
+        }
+
+    });
+    const inputEmail = document.getElementById("inputEmail");
+    emailButton.addEventListener("click", async function () {
+        //llamar a la api
+        const email = {
+            Email: inputEmail.value};
+        try {
+            const response = await fetch('/Email', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(email)
+            });
+            if (!response.ok) {
+                alert("Error al enviar el correo");
+            }
+
+            alert("Correo enviado correctamente");
+        } catch (err) {
+            console.error(err);
+        }
+    });
+
+
+    const botonesPaginacionDiv = document.getElementById("botonesPaginacion");
+
+    let paginaActual = 1;
+    const tamañoPagina = 15;
+    const filas = document.querySelectorAll("#tabla tr");
+
+    function generarBotonesPaginacion() {
+        let totalPages = Math.ceil(filas.length / tamañoPagina);
+    
+    botonesPaginacionDiv.innerHTML = ''; // limpiar botones previos
+
+    for (let i = 1; i <= totalPages; i++) {
+        const btn = document.createElement('button');
+        btn.className = "botonPaginacion";
+        btn.textContent = i; // mostrar el número
+        btn.value = i;       // guardar el número en value
+        botonesPaginacionDiv.appendChild(btn);
+    }
+    }
+    generarBotonesPaginacion();
+    const botones = botonesPaginacionDiv.querySelectorAll('button');
+    botones.forEach(btn => {
+        btn.addEventListener('click', function () {
+            Paginar(parseInt(this.value));
+        });
+    });
+
+    //paginado 
+    function Paginar(pagina) {
+        paginaActual = pagina;
+        let primeraEntrada = (paginaActual - 1) * tamañoPagina;
+        let ultimaEntrada = primeraEntrada + tamañoPagina;
+        filas.forEach((fila, index) => {
+            if (index >= primeraEntrada && index < ultimaEntrada) {
+                fila.style.display = "";       // visible
+            } else {
+                fila.style.display = "none";
+            }
+        });
+    }
+    Paginar(1);
+
+
+    async function fitrarPorTipo(tipo){
+        try {
+            const response = await fetch('/GetByType/'+ tipo, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+            });
+            if (!response.ok) {
+                alert("Error al enviar el correo");
+            }
+
+           
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+</script>
