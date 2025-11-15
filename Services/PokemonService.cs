@@ -97,13 +97,13 @@ public class PokemonService : IPokemonService
             var content = await response.Content.ReadAsStringAsync();
             //extraigo los pokemons del response
             var pokemonsJson = JsonDocument.Parse(content).RootElement.GetProperty("pokemon");
-            var info = JsonSerializer.Deserialize<IEnumerable<PokemonModel>>(pokemonsJson.GetRawText());
+            var info = JsonSerializer.Deserialize<IEnumerable<PokemonTypeModel>>(pokemonsJson.GetRawText());
             
             var pokemonsList = info!.Select(x => new PokemonModel                       
             {
-                name = x.name.ToUpper(),
+                name = x.pokemon.name.ToUpper(),
               
-                url = $"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{(x.url.Trim().Split("/"))[6]}.png"
+                url = $"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{(x.pokemon.url.Trim().Split("/"))[6]}.png"
 
             }).ToList();
             return Result<List<PokemonModel>>.Ok(pokemonsList);

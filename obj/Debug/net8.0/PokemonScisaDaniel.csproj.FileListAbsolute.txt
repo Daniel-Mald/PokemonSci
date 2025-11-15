@@ -38,3 +38,4 @@ c:\Users\danim\Desktop\PokemonApiScisa\PokemonScisaDaniel\bin\Debug\net8.0\SixLa
 c:\Users\danim\Desktop\PokemonApiScisa\PokemonScisaDaniel\bin\Debug\net8.0\System.IO.Packaging.dll
 c:\Users\danim\Desktop\PokemonApiScisa\PokemonScisaDaniel\obj\Debug\net8.0\PokemonScisaDaniel.csproj.AssemblyReference.cache
 c:\Users\danim\Desktop\PokemonApiScisa\PokemonScisaDaniel\obj\Debug\net8.0\PokemonS.17BF0E39.Up2Date
+c:\Users\danim\Desktop\PokemonApiScisa\PokemonScisaDaniel\obj\Debug\net8.0\PokemonScisaDaniel.sourcelink.json

@@ -10,5 +10,6 @@ public class PokemonModel
 }
 public class PokemonTypeModel
 {
-    public PokemonModel Pokemon{ get; set; } = null!;
+    public PokemonModel pokemon{ get; set; } = null!;
 }
+

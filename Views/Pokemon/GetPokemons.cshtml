@@ -10,6 +10,22 @@
         <button id="excel" type="button">Descargar excel</button>
         <input type="text" id="inputEmail" placeholder="hola@@email.com" />
     </div>
+    <div>
+        <label for="filtro">Filtrar por tipo:</label>
+        <select id="filtroTipo" name="filtro">
+            <option value="todos">Todos</option>
+            @foreach (var item in Model.Types)
+            {
+                <option value="@item.name">@item.name</option>
+            }
+
+        </select>
+    </div>
+    <div>
+    <label >Buscar por nombre:</label>
+    <input type="text" id="inputNombre" placeholder="pikachu" />
+    <button id="botonBuscarNombre" type="button">Buscar</button>
+    </div>
 
 
     <!-- Tabla -->
@@ -22,12 +38,12 @@
 
             </tr>
         </thead>
-        <tbody id="tabla">
+        <tbody id="tabla" style="display:none;">
             @foreach (var item in Model.Pokemons)
             {
                 <tr style="display:none">
 
-                    <td>@item.name</td>
+                    <td class="name">@item.name</td>
                     <td>
                         <img src="@item.url" />
                     </td>
@@ -35,16 +51,32 @@
                 </tr>
             }
 
+        </tbody>
+        <tbody id=tablaVisible>
 
         </tbody>
+
     </table>
-<div id="botonesPaginacion">
-        
+    <div id="botonesPaginacion">
+
     </div>
 </div>
 <script>
     const excelButton = document.getElementById("excel");
     const emailButton = document.getElementById("email");
+    const filtroTipo = document.getElementById("filtroTipo");
+    const inputEmail = document.getElementById("inputEmail");
+    const botonesPaginacionDiv = document.getElementById("botonesPaginacion");
+    let paginaActual = 1;
+    const tamañoPagina = 15;
+    const filas = document.querySelectorAll("#tabla tr");
+    const tablaVisible = document.getElementById("tablaVisible");
+    let botones = botonesPaginacionDiv.querySelectorAll('button');
+    const inputNombre = document.getElementById("inputNombre");
+    const botonBuscarNombre = document.getElementById("botonBuscarNombre");
+
+
+
     excelButton.addEventListener("click", async function () {
         //llamar a la api
 
@@ -65,11 +97,11 @@
         }
 
     });
-    const inputEmail = document.getElementById("inputEmail");
     emailButton.addEventListener("click", async function () {
         //llamar a la api
         const email = {
-            Email: inputEmail.value};
+            Email: inputEmail.value
+        };
         try {
             const response = await fetch('/Email', {
                 method: 'POST',
@@ -89,39 +121,39 @@
     });
 
 
-    const botonesPaginacionDiv = document.getElementById("botonesPaginacion");
 
-    let paginaActual = 1;
-    const tamañoPagina = 15;
-    const filas = document.querySelectorAll("#tabla tr");
+
 
     function generarBotonesPaginacion() {
-        let totalPages = Math.ceil(filas.length / tamañoPagina);
-    
-    botonesPaginacionDiv.innerHTML = ''; // limpiar botones previos
+        let filasActuales = tablaVisible.querySelectorAll("tr");
+        let totalPages = Math.ceil(filasActuales.length / tamañoPagina);
 
-    for (let i = 1; i <= totalPages; i++) {
-        const btn = document.createElement('button');
-        btn.className = "botonPaginacion";
-        btn.textContent = i; // mostrar el número
-        btn.value = i;       // guardar el número en value
-        botonesPaginacionDiv.appendChild(btn);
-    }
-    }
-    generarBotonesPaginacion();
-    const botones = botonesPaginacionDiv.querySelectorAll('button');
-    botones.forEach(btn => {
-        btn.addEventListener('click', function () {
-            Paginar(parseInt(this.value));
+        botonesPaginacionDiv.innerHTML = '';
+
+        for (let i = 1; i <= totalPages; i++) {
+            const btn = document.createElement('button');
+            btn.className = "botonPaginacion";
+            btn.textContent = i;
+            btn.value = i;
+            botonesPaginacionDiv.appendChild(btn);
+        }
+        // Actualizar la variable botones después de generar los botones
+        botones = botonesPaginacionDiv.querySelectorAll(".botonPaginacion");
+        botones.forEach(btn => {
+            btn.addEventListener('click', function () {
+                Paginar(parseInt(this.value));
+            });
         });
-    });
+    }
 
-    //paginado 
+
+
     function Paginar(pagina) {
         paginaActual = pagina;
         let primeraEntrada = (paginaActual - 1) * tamañoPagina;
         let ultimaEntrada = primeraEntrada + tamañoPagina;
-        filas.forEach((fila, index) => {
+        let filasActuales = tablaVisible.querySelectorAll("tr");
+        filasActuales.forEach((fila, index) => {
             if (index >= primeraEntrada && index < ultimaEntrada) {
                 fila.style.display = "";       // visible
             } else {
@@ -129,25 +161,98 @@
             }
         });
     }
-    Paginar(1);
+    generarBotonesPaginacion();
+    botones = botonesPaginacionDiv.querySelectorAll(".botonPaginacion");
+
+    botones.forEach(btn => {
+        btn.addEventListener('click', function () {
+            Paginar(parseInt(this.value));
+        });
+    });
+    filtroTipo.addEventListener("change", function () {
+        const tipoSeleccionado = this.value;
+        fitrarPorTipo(tipoSeleccionado);
+    });
+
+    async function fitrarPorTipo(tipo) {
 
 
-    async function fitrarPorTipo(tipo){
         try {
-            const response = await fetch('/GetByType/'+ tipo, {
+            if (tipo === 'todos') {
+                //copio todos
+                //debugger;
+            tablaVisible.innerHTML = '';
+
+                filas.forEach(fila => {
+                    const nodo = fila.cloneNode(true);
+                        nodo.style.display = "";
+                        tablaVisible.appendChild(nodo);
+                });
+                generarBotonesPaginacion();
+                Paginar(1);
+               
+                return;
+            }
+
+
+            const response = await fetch('/GetByType/' + tipo, {
                 method: 'GET',
                 headers: {
                     'Content-Type': 'application/json'
                 },
             });
             if (!response.ok) {
-                alert("Error al enviar el correo");
+                alert("Error al filtrar por tipo");
             }
+            //filtrar pokemones que si esten
+            tablaVisible.innerHTML = '';
 
-           
+
+            const pokemonesFiltrados = await response.json();
+
+            filas.forEach(fila => {
+                let pokemonName = fila.querySelector(".name").textContent.trim();
+
+                // if (pokemonesFiltrados.includes(tipo)) 
+                if (pokemonesFiltrados.some(p => p.name == pokemonName)) {
+                    //copio tr a la tabla visible
+                    const nodo = fila.cloneNode(true);
+                    nodo.style.display = "";
+                    tablaVisible.appendChild(nodo);
+                }
+            });
+
+            generarBotonesPaginacion();
+            Paginar(1);
+
         } catch (err) {
             console.error(err);
         }
     }
+    fitrarPorTipo('todos');
+    // Paginar(1);
 
+botonBuscarNombre.addEventListener("click", function () {
+        const nombre = inputNombre.value.trim().toLowerCase();
+        if (nombre === "") {
+            fitrarPorTipo(filtroTipo.value);
+            return;
+        }
+
+        let clonTemporal = tablaVisible.cloneNode(true).querySelectorAll("tr");
+        tablaVisible.innerHTML = '';
+
+        clonTemporal.forEach(fila => {
+            let pokemonName = fila.querySelector(".name").textContent.trim().toLowerCase();
+            if (pokemonName.includes(nombre)) {
+                const nodo = fila.cloneNode(true);
+                nodo.style.display = "";
+                tablaVisible.appendChild(nodo);
+            }
+            
+        });
+
+        generarBotonesPaginacion();
+        Paginar(1);
+    });
 </script>

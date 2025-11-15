@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PokemonScisaDaniel")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9239881b813a47c9dd952dce59a4d5f5abe6096a")]
 [assembly: System.Reflection.AssemblyProductAttribute("PokemonScisaDaniel")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PokemonScisaDaniel")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
